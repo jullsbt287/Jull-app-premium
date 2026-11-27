@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211a1c"><title>JULL PREMIUM — Developer Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--accent:#ff8060;--gold:#ffc477;--line:rgba(255,255,255,.15);--muted:#d8c7c1}*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;background:radial-gradient(circle at 10% 15%,#ad5039,transparent 38%),radial-gradient(circle at 95% 70%,#713b35,transparent 42%),linear-gradient(140deg,#542d27,#191820 75%);padding:22px}.wrap{width:min(100%,1000px);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 28px}.brand{font-weight:900;letter-spacing:1px}.brand small{display:block;color:#d9aaa0;font-size:9px;letter-spacing:3px;margin-top:5px}.panel{padding:22px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.08);backdrop-filter:blur(16px);margin:16px 0}.muted,.status{color:var(--muted);font-size:13px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{padding:18px;border:1px solid var(--line);border-radius:16px;background:#ffffff0b}.stat b{display:block;font-size:27px;color:#ffd08b}.stat span{font-size:12px;color:var(--muted)}label{display:block;font-size:12px;color:#f1d8cc;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#211a1c;color:#fff;margin:4px 0 10px}button,.btn{border:0;border-radius:11px;padding:12px 16px;margin:5px 5px 5px 0;background:linear-gradient(120deg,#ff7453,#ffc477);color:#43251d;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5}.danger{background:#c83d3d;color:white}.order{padding:15px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.8}.order select{max-width:300px}.hidden{display:none!important}h1{font-size:25px}h2{font-size:18px;margin-bottom:12px;color:#ffd08b}.status{margin-top:10px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.qris-img{display:block;max-width:260px;max-height:300px;object-fit:contain;background:white;padding:8px;border-radius:12px;margin:12px 0}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:16px}body{padding:13px}}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:hidden}.word{display:inline-block;will-change:transform,opacity}
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand">✦ JULL PREMIUM<small>DEVELOPER CONTROL CENTER</small></div><a class="btn" href="./JULL_PREMIUM_TOPUP_GAME.html">Lihat Website Toko ↗</a></header>
+<section class="panel" id="loginPanel"><h1>Login Developer</h1><p class="muted">Halaman khusus pengelola. Hanya email developer yang diizinkan yang dapat masuk.</p><label>Email developer</label><input id="email" type="email" autocomplete="username" placeholder="Email developer"><label>Password Supabase Auth</label><input id="password" type="password" autocomplete="current-password" placeholder="Password developer"><button id="loginBtn">Login Developer</button><p id="loginStatus" class="status">Silakan login menggunakan akun developer.</p></section>
+<div id="dashboard" class="hidden">
+<section class="panel"><div class="row"><div><h1>Dashboard Developer</h1><p id="welcome" class="muted"></p></div><button id="logoutBtn">Logout</button></div><div class="grid"><div class="stat"><b id="online">0</b><span>Pengunjung online live</span></div><div class="stat"><b id="total">0</b><span>Pesanan terbaru (maks. 50)</span></div><div class="stat"><b id="pending">0</b><span>Pesanan pending</span></div></div><button id="refreshBtn">Refresh Pesanan</button><p id="dashStatus" class="status"></p></section>
+<section class="panel"><h2>Kelola QRIS</h2><p class="muted">Upload atau hapus QRIS yang tampil di website pelanggan.</p><img id="qrisPreview" class="qris-img hidden" alt="QRIS aktif"><p id="qrisEmpty" class="muted">Belum ada gambar QRIS yang terdeteksi.</p><input id="qrisFile" type="file" accept="image/png,image/jpeg,image/webp"><button id="uploadBtn">Upload / Ganti QRIS</button><button id="deleteBtn" class="danger">Hapus QRIS</button><p id="qrisStatus" class="status"></p></section>
+
+<section class="panel" id="appPricePanel">
+  <h2>Panel Harga & Deskripsi Aplikasi</h2>
+  <p class="muted">Edit harga dan deskripsi produk. Perubahan akan tampil di website pelanggan setelah disimpan.</p>
+  <label>Pilih aplikasi</label>
+  <select id="appSelect"></select>
+  <label>Nama aplikasi</label>
+  <input id="appName" type="text" maxlength="80" placeholder="Nama aplikasi">
+  <label>Harga / paket</label>
+  <input id="appPrice" type="text" maxlength="120" placeholder="Contoh: Rp15.000 / 1 bulan">
+  <label>Deskripsi aplikasi</label>
+  <textarea data-lenis-prevent id="appDescription" rows="3" maxlength="500" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#211a1c;color:#fff;margin:4px 0 10px;resize:vertical" placeholder="Deskripsi yang tampil di toko"></textarea>
+  <button id="saveAppBtn">Simpan Perubahan</button>
+  <button id="reloadAppsBtn" type="button">Muat Ulang</button>
+  <p id="appStatus" class="status"></p>
+</section>
+
+
+
+<section class="panel" id="gameManagerPanel">
+  <h2>Panel Top Up Game</h2>
+  <p class="muted">Tambah atau edit game, paket, harga, deskripsi, dan foto logo. Perubahan ditampilkan di halaman pelanggan.</p>
+  <label>Pilih paket yang sudah ada (opsional untuk edit)</label>
+  <select id="gamePackageSelect"><option value="">＋ Buat game / paket baru</option></select>
+  <label>Nama game</label>
+  <input id="gameTitleInput" type="text" maxlength="80" placeholder="Contoh: Mobile Legends">
+  <label>Nama paket / nominal</label>
+  <input id="gamePackageInput" type="text" maxlength="100" placeholder="Contoh: 86 Diamonds">
+  <label>Harga paket</label>
+  <input id="gamePriceInput" type="text" maxlength="80" placeholder="Contoh: Rp20.000">
+  <label>Deskripsi paket (opsional)</label>
+  <textarea data-lenis-prevent id="gameDescInput" rows="2" maxlength="300" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#211a1c;color:#fff;margin:4px 0 10px;resize:vertical" placeholder="Keterangan paket"></textarea>
+  <label>Foto logo game (PNG, JPG, WEBP, maksimal 3 MB)</label>
+  <input id="gameLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <img id="gameLogoPreview" class="qris-img hidden" alt="Preview logo game" style="width:110px;height:110px;object-fit:contain">
+  <div class="row"><button id="saveGamePackageBtn">Simpan Game / Paket</button><button id="newGamePackageBtn" type="button">Form Baru</button><button id="deleteGamePackageBtn" type="button" class="danger">Hapus Paket</button></div>
+  <p id="gameManagerStatus" class="status"></p>
+</section>
+
+<section class="panel" id="appLogoPanel">
+  <h2>Panel Foto Logo Aplikasi Premium</h2>
+  <p class="muted">Pilih aplikasi, unggah logo, lalu simpan. Pengaturan upload hanya tersedia di panel developer; logo akan tampil di kartu aplikasi pelanggan.</p>
+  <label>Pilih aplikasi</label>
+  <select id="logoAppSelect"></select>
+  <label>Preview logo saat ini</label>
+  <img id="appLogoPreview" class="qris-img hidden" alt="Preview logo aplikasi" style="width:120px;height:120px;object-fit:contain">
+  <p id="appLogoEmpty" class="muted">Belum ada logo khusus. Logo bawaan toko akan digunakan.</p>
+  <label>Pilih foto logo (PNG, JPG, WEBP, maksimal 3 MB)</label>
+  <input id="appLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <button id="uploadAppLogoBtn">Upload / Ganti Logo</button>
+  <button id="deleteAppLogoBtn" class="danger">Hapus Logo</button>
+  <p id="appLogoStatus" class="status"></p>
+</section>
+
+<section class="panel" id="createMemberPanel">
+  <h2>Buat Akun Member</h2>
+  <p class="muted">Buat akun pelanggan langsung dari panel developer. Akun akan aktif tanpa perlu konfirmasi email.</p>
+  <label>Email member</label>
+  <input id="memberEmail" type="email" autocomplete="off" placeholder="contoh@email.com">
+  <label>Password member</label>
+  <input id="memberPassword" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+  <button id="createMemberBtn">＋ Buat Akun Member</button>
+  <p id="createMemberStatus" class="status"></p>
+</section>
+
+<section class="panel"><h2>Daftar Pesanan Top Up</h2><div id="orders"><p class="muted">Memuat pesanan...</p></div></section>
+</div></main>
+<script>
+const SUPABASE_URL="https://qlohwdzlataocpgeycsg.supabase.co";
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFsb2h3ZHpsYXRhb2NwZ2V5Y3NnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjExMzksImV4cCI6MjExMTMzNzEzOX0.W6kc-3kcdWg3vINRQAirWNT77-zWJtvFL8QajWSBkOk';
+const DEVELOPER_EMAIL="juliadisbt287@gmail.com",BUCKET="jull-qris",OBJECT="qris-utama";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);let presence=null,ordersChannel=null;
+function msg(id,text){$(id).textContent=text;}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function isDeveloper(){const {data:{session}}=await db.auth.getSession();return !!session&&session.user.email?.toLowerCase()===DEVELOPER_EMAIL.toLowerCase();}
+async function showQris(){const {data}=db.storage.from(BUCKET).getPublicUrl(OBJECT),url=data.publicUrl+'?v='+Date.now(),img=$('qrisPreview');const probe=new Image();probe.onload=()=>{img.src=url;img.classList.remove('hidden');$('qrisEmpty').classList.add('hidden');};probe.onerror=()=>{img.classList.add('hidden');$('qrisEmpty').classList.remove('hidden');};probe.src=url;}
+async function loadOrders(){
+ if(!(await isDeveloper()))return;
+ msg('dashStatus','Memuat daftar pembelian pelanggan...');
+ const {data,error}=await db.from('store_orders')
+  .select('id,user_id,customer_email,order_code,order_type,item_name,nominal,player_id,server_id,status,cancelled_by,created_at')
+  .order('created_at',{ascending:false}).limit(100);
+ if(error){msg('dashStatus','Gagal memuat daftar pembelian: '+error.message+' — pastikan izin SELECT tabel store_orders untuk developer sudah aktif.');return;}
+ const rows=data||[];
+ $('total').textContent=rows.length;
+ $('pending').textContent=rows.filter(x=>x.status==='pending').length;
+ if(!rows.length){$('orders').innerHTML='<p class="muted">Belum ada pembelian pelanggan.</p>';msg('dashStatus','Tidak ada data pembelian pada tabel store_orders.');return;}
+ const opts=['pending','processing','completed','cancelled'];
+ const labels={pending:'Menunggu konfirmasi',processing:'Sedang diproses',completed:'Pesanan berhasil',cancelled:'Dibatalkan'};
+ $('orders').innerHTML=rows.map(r=>`<article class="order" data-id="${esc(r.id)}">
+  <b>${esc(r.order_code||'-')}</b> · ${esc(r.item_name||'-')}<br>
+  Jenis: ${r.order_type==='game'?'Top Up Game':'Aplikasi Premium'}<br>
+  Pelanggan: ${esc(r.customer_email||r.user_id||'-')}<br>
+  ${r.order_type==='game'?`Nominal: ${esc(r.nominal||'-')}<br>ID Pemain: ${esc(r.player_id||'-')} · Server: ${esc(r.server_id||'-')}<br>`:''}
+  ${r.order_type!=='game'?`Paket: ${esc(r.nominal||'-')}<br>`:''}
+  Waktu: ${esc(r.created_at?new Date(r.created_at).toLocaleString('id-ID'):'-')}<br>
+  Status saat ini: <b>${esc(labels[r.status]||r.status||'-')}</b>
+  <label>Ubah status pesanan</label>
+  <select class="orderStatus">${opts.map(o=>`<option value="${o}" ${r.status===o?'selected':''}>${labels[o]}</option>`).join('')}</select>
+  <button class="saveStatus">Simpan Status</button>
+ </article>`).join('');
+ $('orders').querySelectorAll('.saveStatus').forEach(b=>b.onclick=async()=>{
+  const card=b.closest('.order'),id=card.dataset.id,status=card.querySelector('select').value;
+  b.disabled=true;
+  const update={status,cancelled_by:status==='cancelled'?'developer':null};
+  const {error}=await db.from('store_orders').update(update).eq('id',id);
+  b.disabled=false;
+  if(error){msg('dashStatus','Gagal mengubah status: '+error.message+' — periksa izin UPDATE tabel store_orders.');return;}
+  msg('dashStatus','Status pesanan berhasil diperbarui.');await loadOrders();
+ });
+ msg('dashStatus',rows.length+' pembelian pelanggan berhasil dimuat.');
+}
+async function connectPresence(){presence=db.channel('jull-premium-live-visitors');presence.on('presence',{event:'sync'},()=>{$('online').textContent=Object.keys(presence.presenceState()).length;}).subscribe(status=>{if(status==='SUBSCRIBED')$('online').textContent=Object.keys(presence.presenceState()).length;});}
+async function startDashboard(){if(!(await isDeveloper())){await db.auth.signOut();$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');msg('loginStatus','Akses ditolak. Email ini bukan developer yang diizinkan.');return;}const {data:{session}}=await db.auth.getSession();$('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');msg('welcome','Login sebagai '+session.user.email+' — akses developer aktif.');await Promise.all([loadOrders(),showQris(),loadApps(),loadGamePackages()]);connectPresence();ordersChannel=db.channel('jull-store-orders-admin').on('postgres_changes',{event:'*',schema:'public',table:'store_orders'},loadOrders).subscribe();}
+$('loginBtn').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(email.toLowerCase()!==DEVELOPER_EMAIL.toLowerCase()){msg('loginStatus','Email developer tidak sesuai.');return;}msg('loginStatus','Memeriksa akun...');const {error}=await db.auth.signInWithPassword({email,password});if(error){msg('loginStatus','Login gagal: '+error.message);return;}$('password').value='';await startDashboard();};
+$('logoutBtn').onclick=async()=>{if(presence)db.removeChannel(presence);if(ordersChannel)db.removeChannel(ordersChannel);await db.auth.signOut();$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');msg('loginStatus','Berhasil logout.');};
+$('refreshBtn').onclick=loadOrders;
+
+const DEFAULT_APPS=[
+ {app_key:'Netflix',display_name:'Netflix',price_text:'Tanya Admin / harga terbaru',description:'Film dan serial pilihan.'},
+ {app_key:'Spotify Premium',display_name:'Spotify Premium',price_text:'Tanya Admin / harga terbaru',description:'Musik dan podcast tanpa batas.'},
+ {app_key:'YouTube Premium',display_name:'YouTube Premium',price_text:'Tanya Admin / harga terbaru',description:'Video dan musik lebih nyaman.'},
+ {app_key:'Canva Pro',display_name:'Canva Pro',price_text:'Tanya Admin / harga terbaru',description:'Desain konten lebih kreatif.'},
+ {app_key:'CapCut Pro',display_name:'CapCut Pro',price_text:'Tanya Admin / harga terbaru',description:'Edit video dengan fitur premium.'},
+ {app_key:'ChatGPT Plus',display_name:'ChatGPT Plus',price_text:'Tanya Admin / harga terbaru',description:'Asisten AI untuk produktivitas.'},
+ {app_key:'Telegram Premium',display_name:'Telegram Premium',price_text:'Tanya Admin / harga terbaru',description:'Fitur ekstra untuk Telegram.'},
+ {app_key:'Alight Motion',display_name:'Alight Motion',price_text:'Tanya Admin / harga terbaru',description:'Edit video dengan efek dan animasi profesional.'},
+ {app_key:'Disney+',display_name:'Disney+',price_text:'Tanya Admin / harga terbaru',description:'Film dan hiburan keluarga.'}
+];
+let appRows=[];
+function fillAppForm(){const key=$('appSelect').value,row=appRows.find(x=>x.app_key===key);if(!row)return;$('appName').value=row.display_name;$('appPrice').value=row.price_text;$('appDescription').value=row.description;if($('logoAppSelect')){$('logoAppSelect').value=key;showAppLogoPreview(row.image_url);}}
+function showAppLogoPreview(url){const img=$('appLogoPreview'),empty=$('appLogoEmpty');img.onerror=()=>{img.removeAttribute('src');img.classList.add('hidden');empty.classList.remove('hidden');msg('appLogoStatus','Foto tidak bisa dibuka dari Supabase Storage. Periksa bucket premium-app-logos harus Public dan jalankan SQL setup logo.');};img.onload=()=>{img.classList.remove('hidden');empty.classList.add('hidden');};if(url){img.src=url;img.classList.remove('hidden');empty.classList.add('hidden');}else{img.removeAttribute('src');img.classList.add('hidden');empty.classList.remove('hidden');}}
+async function loadApps(){if(!(await isDeveloper()))return;msg('appStatus','Memuat daftar aplikasi...');const {data,error}=await db.from('premium_apps').select('app_key,display_name,price_text,description,image_url').order('app_key');if(error){msg('appStatus','Gagal memuat: '+error.message+' — jalankan SQL tabel premium_apps terlebih dahulu.');return;}appRows=data||[];$('appSelect').innerHTML=appRows.map(x=>`<option value="${esc(x.app_key)}">${esc(x.display_name)}</option>`).join('');$('logoAppSelect').innerHTML=appRows.map(x=>`<option value="${esc(x.app_key)}">${esc(x.display_name)}</option>`).join('');if(appRows.length){fillAppForm();msg('appStatus','Data aplikasi berhasil dimuat.');}else msg('appStatus','Belum ada data aplikasi. Jalankan SQL setup.');}
+$('appSelect').onchange=fillAppForm;
+$('reloadAppsBtn').onclick=loadApps;
+$('saveAppBtn').onclick=async()=>{if(!(await isDeveloper())){msg('appStatus','Akses ditolak.');return;}const key=$('appSelect').value,name=$('appName').value.trim(),price=$('appPrice').value.trim(),description=$('appDescription').value.trim();if(!key||!name||!price||!description){msg('appStatus','Nama, harga, dan deskripsi wajib diisi.');return;}const b=$('saveAppBtn');b.disabled=true;msg('appStatus','Menyimpan perubahan...');const {data,error}=await db.from('premium_apps').update({display_name:name,price_text:price,description,updated_at:new Date().toISOString()}).eq('app_key',key).select('app_key,display_name,price_text,description,image_url').single();b.disabled=false;if(error){msg('appStatus','Gagal menyimpan: '+error.message);return;}appRows=appRows.map(x=>x.app_key===key?data:x);$('appSelect').selectedOptions[0].textContent=data.display_name;msg('appStatus','Berhasil disimpan. Harga dan deskripsi sudah diperbarui untuk pelanggan.');};
+// Pengelolaan logo aplikasi premium (bucket Storage: premium-app-logos)
+const APP_LOGO_BUCKET='premium-app-logos';
+function appLogoPath(key,file){const ext=(file?.type==='image/png'?'png':file?.type==='image/webp'?'webp':'jpg');return String(key).trim()+'/logo.'+ext;}
+function checkImageUrl(url){return new Promise((resolve,reject)=>{const test=new Image();test.onload=()=>resolve(true);test.onerror=()=>reject(new Error('File sudah diunggah tetapi URL gambar tidak dapat dibuka. Pastikan bucket premium-app-logos berstatus Public dan SQL Storage sudah dijalankan.'));test.src=url;});}
+$('logoAppSelect').onchange=()=>{const row=appRows.find(x=>x.app_key===$('logoAppSelect').value);showAppLogoPreview(row?.image_url||null);$('appLogoFile').value='';};
+$('appLogoFile').onchange=()=>{const file=$('appLogoFile').files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){msg('appLogoStatus','Format harus PNG/JPG/WEBP dan ukuran maksimal 3 MB.');$('appLogoFile').value='';return;}const old=$('appLogoPreview').dataset.objectUrl;if(old)URL.revokeObjectURL(old);const localUrl=URL.createObjectURL(file);$('appLogoPreview').dataset.objectUrl=localUrl;$('appLogoPreview').src=localUrl;$('appLogoPreview').classList.remove('hidden');$('appLogoEmpty').classList.add('hidden');msg('appLogoStatus','Foto siap diunggah. Tekan Upload / Ganti Logo.');};
+$('uploadAppLogoBtn').onclick=async()=>{if(!(await isDeveloper())){msg('appLogoStatus','Akses ditolak.');return;}const key=$('logoAppSelect').value,file=$('appLogoFile').files?.[0];if(!key){msg('appLogoStatus','Pilih aplikasi dahulu.');return;}if(!file){msg('appLogoStatus','Pilih foto logo dahulu.');return;}if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){msg('appLogoStatus','Format harus PNG/JPG/WEBP dan ukuran maksimal 3 MB.');return;}const btn=$('uploadAppLogoBtn');btn.disabled=true;msg('appLogoStatus','Mengunggah logo...');try{const path=appLogoPath(key,file);const {error:upErr}=await db.storage.from(APP_LOGO_BUCKET).upload(path,file,{upsert:true,contentType:file.type,cacheControl:'0'});if(upErr)throw upErr;const {data:pub}=db.storage.from(APP_LOGO_BUCKET).getPublicUrl(path);const imageUrl=pub.publicUrl+'?v='+Date.now();const {data,error}=await db.from('premium_apps').update({image_url:imageUrl,updated_at:new Date().toISOString()}).eq('app_key',key).select('app_key,display_name,price_text,description,image_url').single();if(error)throw error;appRows=appRows.map(x=>x.app_key===key?data:x);showAppLogoPreview(data.image_url);$('appLogoFile').value='';msg('appLogoStatus','Logo berhasil diunggah, URL gambar sudah teruji, dan tersimpan.');}catch(e){msg('appLogoStatus','Gagal mengganti logo: '+(e.message||e));}finally{btn.disabled=false;}};
+$('deleteAppLogoBtn').onclick=async()=>{if(!(await isDeveloper())){msg('appLogoStatus','Akses ditolak.');return;}const key=$('logoAppSelect').value,row=appRows.find(x=>x.app_key===key);if(!key||!row){msg('appLogoStatus','Pilih aplikasi dahulu.');return;}if(!confirm('Hapus logo khusus aplikasi '+row.display_name+'?'))return;const btn=$('deleteAppLogoBtn');btn.disabled=true;msg('appLogoStatus','Menghapus logo...');try{const {data:files,error:listErr}=await db.storage.from(APP_LOGO_BUCKET).list(String(key).trim());if(listErr)throw listErr;const paths=(files||[]).filter(x=>/^logo\.(png|jpg|webp)$/i.test(x.name)||x.name==='logo').map(x=>String(key).trim()+'/'+x.name);if(paths.length){const {error:removeErr}=await db.storage.from(APP_LOGO_BUCKET).remove(paths);if(removeErr)throw removeErr;}const {data,error}=await db.from('premium_apps').update({image_url:null,updated_at:new Date().toISOString()}).eq('app_key',key).select('app_key,display_name,price_text,description,image_url').single();if(error)throw error;appRows=appRows.map(x=>x.app_key===key?data:x);showAppLogoPreview(null);$('appLogoFile').value='';msg('appLogoStatus','Logo khusus berhasil dihapus. Logo bawaan akan digunakan.');}catch(e){msg('appLogoStatus','Gagal menghapus logo: '+(e.message||e));}finally{btn.disabled=false;}};
+
+
+
+let gamePackageRows=[];
+function resetGamePackageForm(){
+ $('gamePackageSelect').value='';$('gameTitleInput').value='';$('gamePackageInput').value='';
+ $('gamePriceInput').value='';$('gameDescInput').value='';$('gameLogoFile').value='';
+ $('gameLogoPreview').removeAttribute('src');$('gameLogoPreview').classList.add('hidden');
+}
+function fillGamePackageForm(){
+ const id=$('gamePackageSelect').value,row=gamePackageRows.find(x=>String(x.id)===id);
+ if(!row){resetGamePackageForm();return;}
+ $('gameTitleInput').value=row.game_name;$('gamePackageInput').value=row.package_name;
+ $('gamePriceInput').value=row.price_text;$('gameDescInput').value=row.description||'';
+ $('gameLogoFile').value='';
+ if(row.image_url){$('gameLogoPreview').src=row.image_url;$('gameLogoPreview').classList.remove('hidden');}
+ else{$('gameLogoPreview').removeAttribute('src');$('gameLogoPreview').classList.add('hidden');}
+}
+async function loadGamePackages(){
+ if(!(await isDeveloper()))return;
+ msg('gameManagerStatus','Memuat paket top up...');
+ const {data,error}=await db.from('premium_game_packages').select('id,game_key,game_name,package_name,price_text,description,image_url').order('game_name').order('package_name');
+ if(error){msg('gameManagerStatus','Gagal memuat: '+error.message+' — jalankan SQL setup top up game.');return;}
+ gamePackageRows=data||[];
+ $('gamePackageSelect').innerHTML='<option value="">＋ Buat game / paket baru</option>'+gamePackageRows.map(x=>`<option value="${esc(x.id)}">${esc(x.game_name)} — ${esc(x.package_name)} (${esc(x.price_text)})</option>`).join('');
+ msg('gameManagerStatus',gamePackageRows.length+' paket berhasil dimuat.');
+}
+$('gamePackageSelect').onchange=fillGamePackageForm;
+$('newGamePackageBtn').onclick=resetGamePackageForm;
+$('gameLogoFile').onchange=()=>{
+ const f=$('gameLogoFile').files[0];if(!f)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>3*1024*1024){msg('gameManagerStatus','Format logo harus PNG/JPG/WEBP dan maksimal 3 MB.');$('gameLogoFile').value='';return;}
+ $('gameLogoPreview').src=URL.createObjectURL(f);$('gameLogoPreview').classList.remove('hidden');
+};
+$('saveGamePackageBtn').onclick=async()=>{
+ if(!(await isDeveloper())){msg('gameManagerStatus','Akses ditolak.');return;}
+ const old=gamePackageRows.find(x=>String(x.id)===$('gamePackageSelect').value);
+ const gameName=$('gameTitleInput').value.trim(),packageName=$('gamePackageInput').value.trim();
+ const price=$('gamePriceInput').value.trim(),description=$('gameDescInput').value.trim(),file=$('gameLogoFile').files[0];
+ if(!gameName||!packageName||!price){msg('gameManagerStatus','Nama game, paket, dan harga wajib diisi.');return;}
+ const gameKey=(old?.game_key||gameName.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));
+ const btn=$('saveGamePackageBtn');btn.disabled=true;msg('gameManagerStatus','Menyimpan paket...');
+ let imageUrl=old?.image_url||null;
+ if(file){
+  const {error:upErr}=await db.storage.from('premium-game-logos').upload(gameKey+'/logo',file,{upsert:true,contentType:file.type,cacheControl:'0'});
+  if(upErr){btn.disabled=false;msg('gameManagerStatus','Gagal upload logo: '+upErr.message);return;}
+  const {data:pub}=db.storage.from('premium-game-logos').getPublicUrl(gameKey+'/logo');
+  imageUrl=pub.publicUrl+'?v='+Date.now();
+ }
+ const payload={game_key:gameKey,game_name:gameName,package_name:packageName,price_text:price,description,image_url:imageUrl,updated_at:new Date().toISOString()};
+ const query=old
+  ? db.from('premium_game_packages').update(payload).eq('id',old.id)
+  : db.from('premium_game_packages').upsert(payload,{onConflict:'game_key,package_name'});
+ const {error}=await query;
+ btn.disabled=false;
+ if(error){msg('gameManagerStatus','Gagal menyimpan: '+error.message);return;}
+ $('gameLogoFile').value='';await loadGamePackages();msg('gameManagerStatus','Paket game dan harga berhasil disimpan.');
+};
+$('deleteGamePackageBtn').onclick=async()=>{
+ if(!(await isDeveloper())){msg('gameManagerStatus','Akses ditolak.');return;}
+ const id=$('gamePackageSelect').value;if(!id){msg('gameManagerStatus','Pilih paket yang ingin dihapus.');return;}
+ if(!confirm('Yakin hapus paket top up ini?'))return;
+ const {error}=await db.from('premium_game_packages').delete().eq('id',id);
+ if(error){msg('gameManagerStatus','Gagal menghapus: '+error.message);return;}
+ resetGamePackageForm();await loadGamePackages();msg('gameManagerStatus','Paket berhasil dihapus.');
+};
+
+$('createMemberBtn').onclick=async()=>{
+  if(!(await isDeveloper())){msg('createMemberStatus','Akses ditolak.');return;}
+  const email=$('memberEmail').value.trim().toLowerCase();
+  const password=$('memberPassword').value;
+  if(!email||!$('memberEmail').checkValidity()){msg('createMemberStatus','Masukkan alamat email yang valid.');return;}
+  if(password.length<6){msg('createMemberStatus','Password minimal 6 karakter.');return;}
+  const btn=$('createMemberBtn');btn.disabled=true;msg('createMemberStatus','Membuat akun member...');
+  try{
+    const {data,error}=await db.functions.invoke('admin-create-user',{body:{email,password}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    $('memberEmail').value='';$('memberPassword').value='';
+    msg('createMemberStatus','Akun member berhasil dibuat dan langsung aktif: '+email);
+  }catch(e){
+    msg('createMemberStatus','Gagal membuat akun: '+(e.message||'Periksa Edge Function dan secret Supabase.'));
+  }finally{btn.disabled=false;}
+};
+
+$('uploadBtn').onclick=async()=>{if(!(await isDeveloper())){msg('qrisStatus','Akses ditolak.');return;}const f=$('qrisFile').files[0];if(!f){msg('qrisStatus','Pilih gambar QRIS dahulu.');return;}if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>5*1024*1024){msg('qrisStatus','Format harus PNG/JPG/WEBP dan ukuran maksimal 5 MB.');return;}msg('qrisStatus','Mengunggah QRIS...');const {error}=await db.storage.from(BUCKET).upload(OBJECT,f,{upsert:true,contentType:f.type,cacheControl:'0'});if(error){msg('qrisStatus','Upload gagal: '+error.message);return;}await showQris();msg('qrisStatus','QRIS berhasil diperbarui.');};
+$('deleteBtn').onclick=async()=>{if(!(await isDeveloper())){msg('qrisStatus','Akses ditolak.');return;}if(!confirm('Yakin hapus QRIS? Pelanggan tidak akan melihat kode pembayaran.'))return;const {error}=await db.storage.from(BUCKET).remove([OBJECT]);if(error){msg('qrisStatus','Gagal menghapus: '+error.message);return;}await showQris();$('qrisFile').value='';msg('qrisStatus','QRIS berhasil dihapus.');};
+db.auth.onAuthStateChange((_event,session)=>{if(session)startDashboard();});
+(async()=>{if(await isDeveloper())await startDashboard();})();
+</script><script src="https://cdn.jsdelivr.net/npm/lenis@1.3.23/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+// Dipisah dari script panel: kalau CDN animasi gagal dimuat, panel tetap berfungsi.
+(function(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const hasGsap=!!(window.gsap&&window.ScrollTrigger);
+ if(hasGsap)gsap.registerPlugin(ScrollTrigger);
+
+ // 1. Lenis: smooth scroll
+ if(window.Lenis){
+  const lenis=new Lenis({lerp:0.1});
+  if(hasGsap){
+   lenis.on('scroll',ScrollTrigger.update);
+   gsap.ticker.add(time=>lenis.raf(time*1000));
+   gsap.ticker.lagSmoothing(0);
+  }else{
+   const raf=time=>{lenis.raf(time);requestAnimationFrame(raf);};
+   requestAnimationFrame(raf);
+  }
+ }
+
+ // 2. Motion: card muncul saat terlihat + efek hover
+ if(window.Motion){
+  const {animate,inView,hover}=Motion;
+  const masuk=(el,delay)=>{
+   el.style.opacity='0';
+   // 'some': panel yang sangat tinggi (daftar pesanan) tetap muncul
+   inView(el,()=>{animate(el,{opacity:[0,1],y:[40,0]},{duration:0.6,delay,ease:[0.22,1,0.36,1]});},{amount:'some'});
+  };
+  const efekHover=(el,naik)=>{
+   if(!hover)return;
+   hover(el,()=>{
+    animate(el,{y:-naik},{type:'spring',stiffness:300,damping:22});
+    return()=>animate(el,{y:0},{type:'spring',stiffness:300,damping:24});
+   });
+  };
+  document.querySelectorAll('.panel').forEach(el=>{masuk(el,0);efekHover(el,3);});
+  document.querySelectorAll('.stat').forEach((el,i)=>{masuk(el,i*0.1);efekHover(el,6);});
+
+  // Daftar pesanan dibuat belakangan. Animasi masuk hanya saat pertama dimuat,
+  // supaya tidak berkedip setiap ada pesanan baru.
+  const orders=document.getElementById('orders');
+  let sudahMasuk=false;
+  new MutationObserver(()=>{
+   const rows=orders.querySelectorAll('.order');if(!rows.length)return;
+   rows.forEach((el,i)=>{if(!sudahMasuk)masuk(el,Math.min(i,5)*0.08);efekHover(el,3);});
+   sudahMasuk=true;
+  }).observe(orders,{childList:true});
+ }
+
+ // 3. GSAP + ScrollTrigger: judul muncul per kata
+ if(hasGsap){
+  const animasiJudul=judul=>{
+   const kata=judul.textContent.trim().split(/\s+/);
+   judul.textContent='';
+   kata.forEach((k,i)=>{
+    const span=document.createElement('span');span.className='word';span.textContent=k;
+    if(i)judul.append(' ');judul.append(span);
+   });
+   gsap.from(judul.querySelectorAll('.word'),{
+    opacity:0,y:30,duration:0.6,ease:'power3.out',stagger:0.1,
+    scrollTrigger:{trigger:judul,start:'top 90%',once:true}
+   });
+  };
+  document.querySelectorAll('#loginPanel h1').forEach(animasiJudul);
+  // Dashboard tersembunyi sampai login, jadi judulnya baru disiapkan saat sudah tampil
+  const dash=document.getElementById('dashboard');
+  let siap=false;
+  const siapkan=()=>{
+   if(siap||dash.classList.contains('hidden'))return;
+   siap=true;dash.querySelectorAll('h1,h2').forEach(animasiJudul);
+  };
+  new MutationObserver(siapkan).observe(dash,{attributes:true,attributeFilter:['class']});
+  siapkan();
+  if(window.ResizeObserver){
+   let timer;
+   new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>ScrollTrigger.refresh(),200);}).observe(document.body);
+  }
+ }
+})();
+</script>
+</body></html>
